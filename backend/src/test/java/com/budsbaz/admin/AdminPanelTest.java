@@ -179,7 +179,7 @@ class AdminPanelTest {
         assertThat(saved.pairingSteps().get("en")).containsExactly("Put both buds in the case", "Hold the setup button");
         assertThat(saved.pairingSteps()).doesNotContainKey("hi");
 
-        String modelNumber = "TEST-" + suffix();
+        String modelNumber = "TEST-" + suffix().toUpperCase(); // model numbers are stored upper-case
         mvc.perform(post("/admin/catalog/models/{id}/numbers", modelId).param("modelNumber", modelNumber).with(csrf()).session(session))
                 .andExpect(redirectedUrl("/admin/catalog/models/" + modelId));
         mvc.perform(post("/admin/catalog/models/{id}/numbers", modelId).param("modelNumber", modelNumber.toLowerCase()).with(csrf()).session(session))
