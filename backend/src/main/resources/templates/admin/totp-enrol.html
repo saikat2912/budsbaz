@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head('Set up authenticator')}"></head>
+<body>
+<main class="narrow">
+    <h1>Set up your authenticator app</h1>
+    <p>Every admin sign-in needs a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…).</p>
+    <ol>
+        <li>In the app, choose <strong>Add account → Enter a setup key</strong>.</li>
+        <li>Account name: <code>budsbaz admin</code>. Key: <code th:text="${secret}">ABCD EFGH</code> (time-based).</li>
+        <li>Enter the 6-digit code the app shows.</li>
+    </ol>
+    <details>
+        <summary class="muted">Setup link for apps that accept otpauth links</summary>
+        <p><code th:text="${otpauthUri}">otpauth://…</code></p>
+    </details>
+    <p class="error" th:if="${param.error}">That code didn't match. Try the newest code.</p>
+    <form th:action="@{/admin/totp/enrol}" method="post">
+        <label for="code">6-digit code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+        <p><button type="submit">Confirm and sign in</button></p>
+    </form>
+    <p class="muted">Keep the key somewhere safe. Losing the app means another admin (or a database update) has to reset it.</p>
+</main>
+</body>
+</html>

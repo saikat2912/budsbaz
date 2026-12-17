@@ -34,3 +34,9 @@ budsbaz:
     otp-provider: ${OTP_PROVIDER:}
     # HMAC key for access tokens, at least 32 bytes. Production must set JWT_SECRET.
     jwt-secret: ${JWT_SECRET:}
+  admin:
+    # AES key material for TOTP secrets at rest, at least 32 characters. Changing it locks every admin out.
+    totp-encryption-key: ${ADMIN_TOTP_KEY:}
+    # Creates the first admin at startup when no admin exists yet (password at least 12 characters).
+    bootstrap-username: ${ADMIN_BOOTSTRAP_USERNAME:}
+    bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}

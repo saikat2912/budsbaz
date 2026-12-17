@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head('Authenticator code')}"></head>
+<body>
+<main class="narrow">
+    <h1>Authenticator code</h1>
+    <p class="error" th:if="${param.error}">That code didn't match. Check your phone's clock and try the newest code.</p>
+    <form th:action="@{/admin/totp}" method="post">
+        <label for="code">6-digit code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+        <p><button type="submit">Sign in</button></p>
+    </form>
+    <form th:action="@{/admin/logout}" method="post"><button class="quiet" type="submit">Cancel</button></form>
+</main>
+</body>
+</html>

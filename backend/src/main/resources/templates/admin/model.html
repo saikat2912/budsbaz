@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head(${model.name()})}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav}"></nav>
+<main>
+    <div th:replace="~{admin/layout :: flash}"></div>
+    <p><a th:href="@{/admin/catalog/brands/{id}(id=${model.brandId()})}" th:text="'← ' + ${model.brandName()} + ' / ' + ${model.familyName()}">← Apple / AirPods Pro</a></p>
+    <h1 th:text="${model.name()}">AirPods Pro</h1>
+    <p class="error" th:if="${model.mergedInto() != null}">
+        This model was merged and is read-only.
+        <a th:href="@{/admin/catalog/models/{id}(id=${model.mergedInto()})}">Open the model it was merged into →</a>
+    </p>
+
+    <form th:action="@{/admin/catalog/models/{id}(id=${model.id()})}" method="post" th:if="${model.mergedInto() == null}">
+        <fieldset>
+            <legend>Model</legend>
+            <div class="row">
+                <div><label>Name</label><input type="text" name="name" th:value="${model.name()}" required maxlength="80"></div>
+                <div><label>Generation</label><input type="text" name="generation" th:value="${model.generation()}" maxlength="40"></div>
+                <div><label>Variant</label><input type="text" name="variant" th:value="${model.variant()}" maxlength="60"></div>
+            </div>
+            <label>Photo URL</label>
+            <input type="url" name="photoUrl" th:value="${model.photoUrl()}" maxlength="500">
+        </fieldset>
+
+        <fieldset>
+            <legend>Compatibility</legend>
+            <label>Confidence (PRD §16)</label>
+            <select name="confidence">
+                <option th:each="c : ${confidences}" th:value="${c}" th:text="${c}"
+                        th:selected="${c == model.confidence()}">UNVERIFIED</option>
+            </select>
+            <p class="muted">VERIFIED only when cross-owner parts are known to pair with documented steps. NOT_CROSS_COMPATIBLE shows a red warning on part listings.</p>
+            <label>Parts that can be listed</label>
+            <div class="checks">
+                <label th:each="p : ${parts}">
+                    <input type="checkbox" name="parts" th:value="${p}" th:checked="${model.hasPart(p)}">
+                    <span th:text="${p}">LEFT_BUD</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Pairing steps (one step per line; shown on the meetup pairing checklist)</legend>
+            <label>English</label>
+            <textarea name="stepsEn" th:text="${model.stepsText('en')}"></textarea>
+            <label>Hindi (needs native review)</label>
+            <textarea name="stepsHi" th:text="${model.stepsText('hi')}"></textarea>
+            <label>Kannada (needs native review)</label>
+            <textarea name="stepsKn" th:text="${model.stepsText('kn')}"></textarea>
+        </fieldset>
+        <p><button type="submit">Save model</button></p>
+    </form>
+
+    <h2>Model numbers</h2>
+    <p class="muted">Official numbers printed on the bud or case (used by "Help me identify my model"). Add only numbers checked against manufacturer sources.</p>
+    <table>
+        <tr><th>Model number</th><th></th></tr>
+        <tr th:each="n : ${model.modelNumbers()}">
+            <td><code th:text="${n.modelNumber()}">A0000</code></td>
+            <td>
+                <form class="inline" th:if="${model.mergedInto() == null}"
+                      th:action="@{/admin/catalog/models/{id}/numbers/{nid}/delete(id=${model.id()},nid=${n.id()})}" method="post">
+                    <button class="danger" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(model.modelNumbers())}"><td colspan="2" class="muted">None yet.</td></tr>
+    </table>
+    <form th:if="${model.mergedInto() == null}" th:action="@{/admin/catalog/models/{id}/numbers(id=${model.id()})}" method="post">
+        <fieldset>
+            <legend>Add a model number</legend>
+            <input type="text" name="modelNumber" required maxlength="40">
+            <p><button type="submit">Add</button></p>
+        </fieldset>
+    </form>
+
+    <div th:if="${model.mergedInto() == null and not #lists.isEmpty(mergeTargets)}">
+        <h2>Merge duplicate</h2>
+        <form th:action="@{/admin/catalog/models/{id}/merge(id=${model.id()})}" method="post">
+            <fieldset>
+                <legend>Merge this model into another model of the same brand</legend>
+                <label>Keep this model</label>
+                <select name="intoModelId">
+                    <option th:each="t : ${mergeTargets}" th:value="${t.id()}" th:text="${t.label()}">AirPods Pro · 2nd gen</option>
+                </select>
+                <label>Reason (optional)</label>
+                <input type="text" name="reason" maxlength="200">
+                <p><button class="danger" type="submit">Merge — this can't be undone here</button></p>
+            </fieldset>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head('Catalog')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav}"></nav>
+<main>
+    <div th:replace="~{admin/layout :: flash}"></div>
+    <h1>Catalog</h1>
+    <p class="muted">Brands come from the launch list. Add families and models only after checking them against official sources; new models start as UNVERIFIED.</p>
+    <table>
+        <tr><th>Brand</th><th>Families</th><th>Active models</th></tr>
+        <tr th:each="b : ${brands}">
+            <td><a th:href="@{/admin/catalog/brands/{id}(id=${b.id()})}" th:text="${b.name()}">Apple</a></td>
+            <td th:text="${b.families()}">0</td>
+            <td th:text="${b.models()}">0</td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

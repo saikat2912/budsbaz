@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head('Audit log')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav}"></nav>
+<main>
+    <h1>Audit log</h1>
+    <p class="muted">Latest 200 admin actions. Entries can't be edited or deleted.</p>
+    <table>
+        <tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Target</th><th>Reason</th><th>Details</th></tr>
+        <tr th:each="e : ${entries}">
+            <td th:text="${#temporals.format(e.at(), 'yyyy-MM-dd HH:mm:ss')}">2027-01-01 10:00:00</td>
+            <td th:text="${e.admin()}">admin</td>
+            <td th:text="${e.action()}">ACTION</td>
+            <td><span th:text="${e.targetType()}">type</span><br><code th:text="${e.targetId()}">id</code></td>
+            <td th:text="${e.reason()}">—</td>
+            <td><code th:text="${e.details()}">{}</code></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(entries)}"><td colspan="6" class="muted">Nothing yet.</td></tr>
+    </table>
+</main>
+</body>
+</html>
