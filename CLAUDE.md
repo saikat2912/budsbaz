@@ -19,7 +19,8 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local  # run API on
 
 ## Architecture rules (enforced by `ModularityTests`)
 
-- Base package `com.budsbaz`. Each direct sub-package is a module: `auth`, `users`, `geo`, `catalog`, `listings`, `wanted`, `search`, `chat`, `meetups`, `deals`, `trust`, `notifications`, `media`, `admin`, `web`, `compliance`.
+- Base package `com.budsbaz`. Each direct sub-package is a module: `auth`, `users`, `geo`, `catalog`, `listings`, `wanted`, `search`, `chat`, `meetups`, `deals`, `trust`, `notifications`, `media`, `admin`, `web`, `compliance`, plus `platform` (shared: `ApiException`, error handling, `Clock`; no tables, no business logic).
+- Current dependencies: `auth` → `users`, `compliance`; `users` → `geo`; everything may use `platform`. No cycles: when a lower module must tell a higher one something, publish an event (e.g. `users.AccountDeletionRequested` → `auth` revokes tokens).
 - A module's public API is the types in its top-level package. Sub-packages (e.g. `auth.otp`) are internal.
 - Modules never use another module's repositories, entities or tables. Talk through public services or Spring application events.
 - Cross-module async work (matching, alerts) goes through the outbox (`outbox_events`), written in the same transaction as the change.
@@ -27,6 +28,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local  # run API on
 ## Data rules
 
 - Flyway only (`backend/src/main/resources/db/migration`). Never edit a released migration; add a new one.
+- Data access uses Spring `JdbcClient` with explicit SQL (PostGIS functions, enum casts like `cast(:t as account_type)`). No JPA entities so far; `ddl-auto: validate` stays on.
 - UUID primary keys, `created_at` / `updated_at` on every table.
 - Postgres enums for part type, account type and compatibility confidence (map with `@JdbcTypeCode(SqlTypes.NAMED_ENUM)`).
 - Locations are `geography(Point,4326)`. Exact coordinates never leave the server: public responses carry area name, distance rounded to 0.5 km (`geo.DistanceFormatter`) and estimated minutes.
@@ -41,7 +43,10 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local  # run API on
 
 - `auth.otp.OtpProvider` implementations are selected by `budsbaz.auth.otp-provider` through `OtpProviderRegistry`.
 - `dev` (local only, fixed code), `firebase` (development builds), `msg91` (launch). Firebase and MSG91 are not implemented yet.
-- Own JWT access tokens (15 min) + rotating refresh tokens (90 days, hashed, per device) — Milestone 1 work.
+- Own HS256 JWT access tokens (15 min, `sub` = user id, `did` = device id) + rotating refresh tokens (90 days, SHA-256 hashed, per device). Reusing a rotated refresh token revokes the whole device.
+- `budsbaz.auth.jwt-secret` (≥ 32 bytes) must be set; the `local` profile has a dev value, production uses `JWT_SECRET`.
+- Controllers get the user with `@AuthenticationPrincipal Jwt jwt` → `UUID.fromString(jwt.getSubject())`.
+- Error codes in use: `phone.invalid`, `otp.invalid`, `rate_limited`, `consent.required`, `consent.invalid`, `device.account_limit`, `account.blocked`, `token.invalid|reused|revoked|expired`, `validation.failed`, `request.malformed`, `location.invalid|outside_service_area|unknown_area|required`, `profile.display_name_invalid|language_invalid`, `account_type.downgrade_not_allowed`, `shop.not_a_shop_account|brands_invalid|opening_hours_invalid`.
 
 ## Testing
 

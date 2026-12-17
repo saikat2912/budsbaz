@@ -2,3 +2,4 @@
 budsbaz:
   auth:
     otp-provider: dev
+    jwt-secret: local-development-only-secret-change-me-0123456789

@@ -32,3 +32,5 @@ budsbaz:
   auth:
     # dev (local profile only) | firebase | msg91 — production must set OTP_PROVIDER explicitly
     otp-provider: ${OTP_PROVIDER:}
+    # HMAC key for access tokens, at least 32 bytes. Production must set JWT_SECRET.
+    jwt-secret: ${JWT_SECRET:}
