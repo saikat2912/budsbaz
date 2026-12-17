@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: budsbaz
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/budsbaz}
+    username: ${DB_USER:budsbaz}
+    password: ${DB_PASSWORD:budsbaz}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+budsbaz:
+  auth:
+    # dev (local profile only) | firebase | msg91 — production must set OTP_PROVIDER explicitly
+    otp-provider: ${OTP_PROVIDER:}
