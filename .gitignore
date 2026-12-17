@@ -1,0 +1,28 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Secrets and local config
+.env
+*.env.local
+backend/src/main/resources/application-secrets.yml
+**/google-services.json
+**/firebase-adminsdk*.json
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/local.properties
+app/android/.gradle/
+app/android/app/release/
+*.keystore
+*.jks
