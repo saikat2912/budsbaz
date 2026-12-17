@@ -15,3 +15,10 @@ Things noticed while building that belong to a later milestone. Move items into 
 | Prune expired/revoked refresh tokens | 5 | Nightly job |
 | Replace 35 km service radius with a real Bengaluru boundary polygon | Pre-launch | `geo.Areas` |
 | Distance from a manually picked area should use the area centre | 3 | `users.location` is null when an area is picked from the list |
+| Admin password-step rate limit / account lockout | 5 | TOTP step already locks after 5 wrong codes per session |
+| Reject reuse of a TOTP code within its window | 5 | Store last accepted time step per admin |
+| QR code on the enrolment page | 5 | Currently shows the setup key and otpauth link |
+| Admin management page (add admin, reset authenticator) | 5 | Today: bootstrap only; reset = clear `totp_secret_encrypted` |
+| Admin error pages instead of JSON for 404s | 5 | `ApiExceptionHandler` renders problem JSON for admin routes too |
+| htmx for one-click moderation actions | 5 | Plain forms are enough for the catalog editor |
+| Optional IP allowlist for `/admin` | Pre-launch | |

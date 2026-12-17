@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav}"></nav>
+<main>
+    <div th:replace="~{admin/layout :: flash}"></div>
+    <h1>Dashboard</h1>
+
+    <h2>Catalog</h2>
+    <table>
+        <tr><th>Brands</th><th>Families</th><th>Active models</th>
+            <th th:each="e : ${stats.modelsByConfidence()}" th:text="${e.key}">VERIFIED</th></tr>
+        <tr><td th:text="${stats.brands()}">8</td><td th:text="${stats.families()}">0</td><td th:text="${stats.models()}">0</td>
+            <td th:each="e : ${stats.modelsByConfidence()}" th:text="${e.value}">0</td></tr>
+    </table>
+    <p><a th:href="@{/admin/catalog}">Open the catalog editor →</a></p>
+
+    <h2>Recent admin actions</h2>
+    <table>
+        <tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Target</th></tr>
+        <tr th:each="e : ${recent}">
+            <td th:text="${#temporals.format(e.at(), 'yyyy-MM-dd HH:mm')}">2027-01-01 10:00</td>
+            <td th:text="${e.admin()}">admin</td>
+            <td th:text="${e.action()}">ACTION</td>
+            <td><span th:text="${e.targetType()}">type</span> <code th:text="${e.targetId()}">id</code></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(recent)}"><td colspan="4" class="muted">Nothing yet.</td></tr>
+    </table>
+    <p><a th:href="@{/admin/audit}">Full audit log →</a></p>
+    <p class="muted">Moderation queue, shop verification and grievances arrive in later milestones.</p>
+</main>
+</body>
+</html>

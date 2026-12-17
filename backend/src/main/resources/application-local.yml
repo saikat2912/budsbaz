@@ -3,3 +3,7 @@ budsbaz:
   auth:
     otp-provider: dev
     jwt-secret: local-development-only-secret-change-me-0123456789
+  admin:
+    totp-encryption-key: local-development-only-totp-key-0123456789
+    bootstrap-username: admin
+    bootstrap-password: local-admin-password

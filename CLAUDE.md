@@ -20,7 +20,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local  # run API on
 ## Architecture rules (enforced by `ModularityTests`)
 
 - Base package `com.budsbaz`. Each direct sub-package is a module: `auth`, `users`, `geo`, `catalog`, `listings`, `wanted`, `search`, `chat`, `meetups`, `deals`, `trust`, `notifications`, `media`, `admin`, `web`, `compliance`, plus `platform` (shared: `ApiException`, error handling, `Clock`; no tables, no business logic).
-- Current dependencies: `auth` → `users`, `compliance`; `users` → `geo`; everything may use `platform`. No cycles: when a lower module must tell a higher one something, publish an event (e.g. `users.AccountDeletionRequested` → `auth` revokes tokens).
+- Current dependencies: `auth` → `users`, `compliance`; `users` → `geo`; `admin` → `catalog`; everything may use `platform`. No cycles: when a lower module must tell a higher one something, publish an event (e.g. `users.AccountDeletionRequested` → `auth` revokes tokens).
 - A module's public API is the types in its top-level package. Sub-packages (e.g. `auth.otp`) are internal.
 - Modules never use another module's repositories, entities or tables. Talk through public services or Spring application events.
 - Cross-module async work (matching, alerts) goes through the outbox (`outbox_events`), written in the same transaction as the change.
@@ -47,6 +47,15 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local  # run API on
 - `budsbaz.auth.jwt-secret` (≥ 32 bytes) must be set; the `local` profile has a dev value, production uses `JWT_SECRET`.
 - Controllers get the user with `@AuthenticationPrincipal Jwt jwt` → `UUID.fromString(jwt.getSubject())`.
 - Error codes in use: `phone.invalid`, `otp.invalid`, `rate_limited`, `consent.required`, `consent.invalid`, `device.account_limit`, `account.blocked`, `token.invalid|reused|revoked|expired`, `validation.failed`, `request.malformed`, `location.invalid|outside_service_area|unknown_area|required`, `profile.display_name_invalid|language_invalid`, `account_type.downgrade_not_allowed`, `shop.not_a_shop_account|brands_invalid|opening_hours_invalid`.
+
+## Admin panel
+
+- Server-rendered Thymeleaf under `/admin` (templates in `templates/admin/`), its own `@Order(1)` session-based security chain with CSRF. The API chain handles everything else.
+- Sign-in is two steps: form login grants `ADMIN_PASSWORD_OK`; a TOTP code (RFC 6238, `admin.Totp`) upgrades the session to `ROLE_ADMIN`. First sign-in enrols an authenticator app. 5 wrong codes end the session.
+- TOTP secrets are AES-GCM encrypted (`budsbaz.admin.totp-encryption-key`, prod `ADMIN_TOTP_KEY`). Changing that key locks every admin out.
+- No sign-up: the first admin comes from `ADMIN_BOOTSTRAP_USERNAME` / `ADMIN_BOOTSTRAP_PASSWORD` when no admin exists (local profile: `admin` / `local-admin-password`).
+- Every admin action calls `AuditLog.record(...)`. Admin pages call other modules only through their public services (e.g. `catalog.CatalogAdmin`).
+- Templates call record accessors with parentheses: `${model.name()}`.
 
 ## Testing
 

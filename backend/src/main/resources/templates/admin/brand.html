@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: head(${brand.name()})}"></head>
+<body>
+<nav th:replace="~{admin/layout :: nav}"></nav>
+<main>
+    <div th:replace="~{admin/layout :: flash}"></div>
+    <p><a th:href="@{/admin/catalog}">← Catalog</a></p>
+    <h1 th:text="${brand.name()}">Apple</h1>
+
+    <div th:each="f : ${brand.families()}">
+        <h2 th:text="${f.name()}">AirPods Pro</h2>
+        <table>
+            <tr><th>Model</th><th>Confidence</th><th></th></tr>
+            <tr th:each="m : ${f.models()}">
+                <td><a th:href="@{/admin/catalog/models/{id}(id=${m.id()})}" th:text="${m.label()}">AirPods Pro · 2nd gen</a></td>
+                <td><span class="pill" th:classappend="${m.confidence().name()}" th:text="${m.confidence()}">UNVERIFIED</span></td>
+                <td class="muted" th:text="${m.mergedInto() != null} ? 'merged' : ''"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(f.models())}"><td colspan="3" class="muted">No models yet.</td></tr>
+        </table>
+        <form th:action="@{/admin/catalog/families/{id}/models(id=${f.id()})}" method="post">
+            <input type="hidden" name="brandId" th:value="${brand.id()}">
+            <fieldset>
+                <legend th:text="'Add a model to ' + ${f.name()}">Add a model</legend>
+                <div class="row">
+                    <div><label>Model name</label><input type="text" name="name" required maxlength="80"></div>
+                    <div><label>Generation (optional)</label><input type="text" name="generation" maxlength="40"></div>
+                    <div><label>Variant (optional)</label><input type="text" name="variant" maxlength="60" placeholder="e.g. USB-C case"></div>
+                </div>
+                <p><button type="submit">Add model</button></p>
+            </fieldset>
+        </form>
+    </div>
+    <p class="muted" th:if="${#lists.isEmpty(brand.families())}">No product families yet.</p>
+
+    <form th:action="@{/admin/catalog/brands/{id}/families(id=${brand.id()})}" method="post">
+        <fieldset>
+            <legend>Add a product family</legend>
+            <label>Family name</label>
+            <input type="text" name="name" required maxlength="60" placeholder="e.g. AirPods Pro, Galaxy Buds">
+            <p><button type="submit">Add family</button></p>
+        </fieldset>
+    </form>
+</main>
+</body>
+</html>
